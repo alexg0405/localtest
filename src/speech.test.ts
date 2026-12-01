@@ -208,7 +208,7 @@ describe('BrowserSpeechToTextProvider', () => {
   it('stops when the network keeps failing', async () => {
     const { events, recognition } = await listen();
     for (let attempt = 0; attempt < 3; attempt++) { recognition.interrupt('network'); await settle(); }
-    expect(events.slice(1)).toEqual(['error:Speech recognition lost its network connection. Check your connection and start listening again, or type questions manually.', 'listening:false']);
+    expect(events.slice(1)).toEqual(["error:Speech recognition lost its network connection. Check your connection and start listening again, switch to Deepgram in Settings, or type questions manually. (In the Roomside app, only Deepgram works: the browser's recognition needs Chrome.)", 'listening:false']);
   });
 
   it('fails right away on errors that a restart cannot fix', async () => {

@@ -88,6 +88,10 @@ describe('command line and environment', () => {
     expect(env).toEqual({ HOME: '/Users/me', PATH: '/usr/bin', CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1' });
   });
 
+  it('keeps the desktop app running npm\'s Claude Code script with its own program as Node', () => {
+    expect(childEnv({ PATH: '/usr/bin', ELECTRON_RUN_AS_NODE: '1' })).toEqual({ PATH: '/usr/bin', ELECTRON_RUN_AS_NODE: '1', CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1' });
+  });
+
   it("keeps what Windows programs need to find the user's profile and system folders, and still no secrets", () => {
     const windowsEnv = { PATH: 'C:\\Windows\\system32', SystemRoot: 'C:\\Windows', USERPROFILE: 'C:\\Users\\me', APPDATA: 'C:\\Users\\me\\AppData\\Roaming', LOCALAPPDATA: 'C:\\Users\\me\\AppData\\Local', TEMP: 'C:\\Temp', CLAUDE_CODE_GIT_BASH_PATH: 'C:\\Git\\bin\\bash.exe' };
     expect(childEnv({ ...windowsEnv, ANTHROPIC_API_KEY: 'sk-ant-secret', CLAUDE_CODE_OAUTH_TOKEN: 'secret', CLAUDECODE: '1' })).toEqual({ ...windowsEnv, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1' });

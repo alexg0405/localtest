@@ -1,0 +1,30 @@
+name: Roomside app
+
+# Builds the Roomside app (electron/) for Windows: an installer and a portable .exe, which you can download from the
+# run's Artifacts. Runs when the app changes, and on demand (Actions → Roomside app → Run workflow).
+on:
+  push:
+    branches: [main]
+    paths: ['electron/**', 'electron-builder.json', 'package.json', 'package-lock.json', '.github/workflows/app.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Build the Windows app
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Roomside-windows
+          path: release/*.exe
+          if-no-files-found: error

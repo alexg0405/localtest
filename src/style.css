@@ -336,3 +336,11 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;border:1px solid var(--l
   .right-col{order:-1} /* Beside a video call, the answer is what you glance at; the transcript comes after it. */
 }
 @media(max-width:480px){.brand,.top-divider{display:none}.top-actions{gap:0}.listen-button{padding:0 11px}}
+/* The desktop app's overlay (electron/): a compact window kept on top of the call, with just the answers. */
+.ghost-button.overlay-toggle.on{background:#eef5ed;color:var(--green-ink)}
+.app.overlay .topbar-left,.app.overlay .top-actions>.ghost-button:not(.overlay-toggle),.app.overlay .top-actions>.icon-button[aria-label="Clear conversation"],.app.overlay .top-divider,.app.overlay .left-col{display:none}
+.app.overlay .workspace{height:100vh;min-height:0}
+.app.overlay .topbar{height:44px;padding:0 8px;justify-content:flex-end}
+.app.overlay .content{grid-template-columns:1fr;gap:0;padding:8px 10px 10px}
+.app.overlay .answer-feed{flex:1;height:auto;min-height:0}
+.app.overlay .qa-foot{flex-wrap:wrap;gap:2px 8px;padding-left:12px}.app.overlay .quick-actions{flex:1 1 auto;flex-wrap:wrap;justify-content:flex-end}

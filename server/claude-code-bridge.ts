@@ -57,11 +57,14 @@ const unixKeys = ['HOME', 'USER', 'LOGNAME', 'PATH', 'SHELL', 'TMPDIR', 'LANG', 
 const windowsKeys = ['PATHEXT', 'SystemRoot', 'SystemDrive', 'windir', 'ComSpec', 'USERPROFILE', 'HOMEDRIVE', 'HOMEPATH', 'APPDATA', 'LOCALAPPDATA', 'ProgramData',
   'ProgramFiles', 'ProgramFiles(x86)', 'ProgramW6432', 'CommonProgramFiles', 'TEMP', 'TMP', 'USERNAME', 'USERDOMAIN', 'COMPUTERNAME', 'OS', 'PROCESSOR_ARCHITECTURE',
   'NUMBER_OF_PROCESSORS', 'CLAUDE_CODE_GIT_BASH_PATH'];
+// The desktop app runs this server with its own program as Node (electron/main.mjs), so process.execPath is that program:
+// npm's claude.cmd script (claudeCommand) needs this to run with it as Node too.
+const appKeys = ['ELECTRON_RUN_AS_NODE'];
 
 /** Only what the CLI needs. No API keys, so it answers with the subscription login, and no variables from other Claude sessions. */
 export function childEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
   const result: NodeJS.ProcessEnv = { CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1' };
-  for (const key of [...unixKeys, ...windowsKeys]) if (env[key]) result[key] = env[key];
+  for (const key of [...unixKeys, ...windowsKeys, ...appKeys]) if (env[key]) result[key] = env[key];
   return result;
 }
 

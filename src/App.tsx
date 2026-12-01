@@ -1,5 +1,5 @@
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { BookUser, ChevronDown, Copy, CornerDownLeft, FileText, GraduationCap, Languages, ListChecks, Mic, Pencil, Pin, RefreshCw, Send, Settings2, Smartphone, Square, Upload, X, Volume2, Trash2, Zap } from 'lucide-react';
+import { BookUser, ChevronDown, Copy, CornerDownLeft, FileText, GraduationCap, Languages, ListChecks, Mic, Pencil, PictureInPicture2, Pin, RefreshCw, Send, Settings2, Smartphone, Square, Upload, X, Volume2, Trash2, Zap } from 'lucide-react';
 import { claudeModelLabel, claudeModels, type ClaudeModel } from './claude';
 import { ClaudeCodeProvider, LocalDemoProvider, OpenAICompatibleProvider, claudeCodeStatus, describeProviderError, followUpPrompt, liveCoachInstructions, reviewInstructions, topicsInstructions, type LLMProvider, type Mode } from './providers';
 import { BrowserSpeechToTextProvider, DeepgramSpeechToTextProvider, installOnDevice, learnVoice, onDeviceStatus, type OnDeviceStatus, type SpeechToTextProvider } from './speech';
@@ -19,6 +19,7 @@ import { acknowledges, closes, justSaid, liveCoachPrompt, liveSteps, parseLiveCo
 import { coachPrompt, countFillers, parseCoaching, reviewSession } from './review';
 import { noTopics, parseTopics, topicsPrompt, type Topics } from './topics';
 import { ReviewPanel, type CoachingState } from './ReviewPanel';
+import { desktopApp } from './desktop';
 
 type Line = SessionLine;
 type AudioInput = { deviceId: string; label: string };
@@ -101,6 +102,8 @@ export default function App() {
   const [defaultFiles, setDefaultFiles] = useState<string[]>([]); const defaultsRequested = useRef(false);
   const [dragging, setDragging] = useState(false); const [preview, setPreview] = useState<string | null>(null); const [contextNotice, setContextNotice] = useState('');
   const [mirror, setMirror] = useState<MirrorStatus | null>(null); const [mirrorBusy, setMirrorBusy] = useState(false); const [mirrorMessage, setMirrorMessage] = useState(''); const [mirrorLink, setMirrorLink] = useState(0);
+  // In the desktop app (electron/), the overlay keeps a compact window with just the answers on top of your call.
+  const desktop = useMemo(desktopApp, []); const [overlay, setOverlay] = useState(false);
   const mirrorConnection = useRef<MirrorConnection | null>(null); const mirrorCommand = useRef<(command: MirrorCommand) => void>(() => undefined);
   const profile = useMemo(() => buildProfile({ role, about, files }), [role, about, files]);
   const speech = useRef<SpeechToTextProvider | null>(null); const controller = useRef<AbortController | null>(null); const partialTimer = useRef<number | null>(null);
@@ -758,6 +761,8 @@ export default function App() {
     const next = transcriptRef.current.map(line => line.id === id ? { ...line, speaker: line.speaker === 'interviewer' ? 'candidate' as const : 'interviewer' as const, by: 'you' as const } : line);
     transcriptRef.current = next; setTranscript(next);
   }, []);
+  const toggleOverlay = useCallback(() => { void desktop?.setOverlay(!overlay).then(setOverlay, () => undefined); }, [desktop, overlay]);
+  useEffect(() => { void desktop?.getOverlay().then(setOverlay, () => undefined); }, [desktop]);   // after a reload, the window may still be an overlay
   const copyMirrorLink = useCallback(async (url: string) => { try { await navigator.clipboard.writeText(url); setMirrorMessage('Link copied.'); } catch { setMirrorMessage('Clipboard access is blocked. Select the link and copy it instead.'); } }, []);
 
   useEffect(() => {
@@ -771,10 +776,11 @@ export default function App() {
       else if (command && (event.key === '1' || event.code === 'Digit1')) { event.preventDefault(); if (once) shorter(); }
       else if (command && (event.key === '2' || event.code === 'Digit2')) { event.preventDefault(); if (once) detailed(); }
       else if (command && event.key.toLowerCase() === 'p') { event.preventDefault(); if (once) togglePin(); }
+      else if (command && event.shiftKey && event.key.toLowerCase() === 'o' && desktop) { event.preventDefault(); if (once) toggleOverlay(); }
       else if (event.key === 'Escape' && activeRef.current) stop();
     };
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
-  }, [panel, sessionMenu, submitManual, start, stop, shorter, detailed, togglePin]);
+  }, [panel, sessionMenu, submitManual, start, stop, shorter, detailed, togglePin, desktop, toggleOverlay]);
   useEffect(() => { if (sessionMenu) refreshSessions(); }, [sessionMenu, refreshSessions]);
   useEffect(() => {
     if (!sessionMenu) return;
@@ -947,13 +953,14 @@ export default function App() {
     setSpeaking(true); window.speechSynthesis.speak(next);
   };
 
-  return <main className="app">
+  return <main className={'app' + (overlay ? ' overlay' : '')}>
     <section className="workspace" ref={workspace}>
       <header className="topbar">
         <div className="topbar-left"><div className="brand" aria-hidden="true">r<span>.</span></div>
           <div className="session-picker" ref={picker}><button className="session-title" onClick={() => setSessionMenu(open => !open)} aria-expanded={sessionMenu} aria-haspopup="dialog" title="Name, save, or open sessions"><span>{session.name.trim() || (session.saved ? sessionPlaceholder : 'Interview copilot')}</span><ChevronDown size={15}/></button>{sessionMenu && <SessionMenu name={session.name} placeholder={sessionPlaceholder} saved={session.saved} currentId={session.id} listening={active} sessions={savedSessions} notice={sessionNotice} onRename={name => setSession(current => ({ ...current, name }))} onSave={() => void saveThisSession()} onNew={newSession} onOpen={id => void openSession(id)} onDelete={item => void deleteSaved(item)}/>}</div>
           <span className={'save-state' + (session.saved ? ' saved' : '')} title={session.saved ? 'Saved on this computer; changes save as you go' : 'Nothing is saved unless you choose Save this session'}><i/>{session.saved ? 'Saved' : 'Memory only'}</span></div>
         <div className="top-actions">
+          {desktop && <button className={'ghost-button overlay-toggle' + (overlay ? ' on' : '')} onClick={toggleOverlay} aria-pressed={overlay} aria-label={overlay ? 'Full window' : 'Overlay'} title={overlay ? `Back to the full window (${mod} ⇧ O)` : `Keep a compact Roomside on top of your call (${mod} ⇧ O)`}><PictureInPicture2 size={15}/><span>{overlay ? 'Full window' : 'Overlay'}</span></button>}
           <button className="ghost-button" onClick={openPractice} aria-label="Interview practice" title="Interview Lab: timed coding-interview practice, in its own tab"><GraduationCap size={15}/><span>Practice</span></button><button className="ghost-button" onClick={() => window.open('/translate.html', 'roomside-translate')} aria-label="Translate a call" title="Translate: live Mandarin to English for a call, and your replies in Mandarin, in its own tab"><Languages size={15}/><span>Translate</span></button>
           <button className="ghost-button" onClick={() => setPanel('review')} aria-label="Review" title="How you answered each question, and what to work on"><ListChecks size={15}/><span>Review</span></button>
           <button className="ghost-button" onClick={() => setPanel('context')} aria-label="Your context" title="Your role, notes, and résumé"><BookUser size={15}/><span>Context</span></button>
@@ -1007,7 +1014,7 @@ export default function App() {
       </div>
     </section>
     {settings && <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setPanel(null); }}><section className="settings-modal" ref={settingsPanel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="settings-title"><div className="modal-head"><h2 id="settings-title">Settings</h2><button className="icon-button" onClick={() => setPanel(null)} aria-label="Close settings"><X size={18}/></button></div>
-      <div className="settings-section-title">Transcription</div><label className="field-label">Speech recognition<select value={speechEngine} onChange={event => setSpeechEngine(event.target.value as 'browser' | 'deepgram')}><option value="browser">Browser built-in</option><option value="deepgram">Deepgram streaming (API key)</option></select></label><label className="field-label">Language<select value={language} onChange={event => setLanguage(event.target.value)}><option value="en-US">English (US)</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="pt-BR">Portuguese (Brazil)</option><option value="ja">Japanese</option><option value="zh-CN">Chinese (Mandarin)</option></select></label><div className="settings-hint">Changes apply the next time you start listening.</div>
+      <div className="settings-section-title">Transcription</div><label className="field-label">Speech recognition<select value={speechEngine} onChange={event => setSpeechEngine(event.target.value as 'browser' | 'deepgram')}><option value="browser">Browser built-in</option><option value="deepgram">Deepgram streaming (API key)</option></select></label><label className="field-label">Language<select value={language} onChange={event => setLanguage(event.target.value)}><option value="en-US">English (US)</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="pt-BR">Portuguese (Brazil)</option><option value="ja">Japanese</option><option value="zh-CN">Chinese (Mandarin)</option></select></label><div className="settings-hint">Changes apply the next time you start listening.</div>{desktop && speechEngine === 'browser' && <div className="settings-hint">In the Roomside app, the browser's speech recognition doesn't work (only Chrome has it). Choose Deepgram, or open Roomside in Chrome.</div>}
       {speechEngine === 'browser' && <><label className="toggle-row"><span><b>Boost interview vocabulary</b><small>Uses Chrome's on-device speech model (Chrome 140 or newer) to catch terms like LeetCode and Two Sum, plus your extra words. It can be less accurate for everyday speech.</small></span><input type="checkbox" checked={boostVocabulary} onChange={event => setBoostVocabulary(event.target.checked)}/></label>
         {boostVocabulary && <div className="on-device-row"><span className="settings-hint">{onDevice === 'available' ? 'On-device model ready. Boosting applies the next time you start listening.' : onDevice === 'downloadable' ? "Chrome needs to download its on-device speech model once." : onDevice === 'downloading' || onDevice === 'installing' ? 'Downloading the on-device model…' : onDevice === 'unavailable' ? "On-device recognition is not available for this language in this browser. Google Chrome can download it for English (US)." : onDevice === 'unsupported' ? 'This browser cannot boost vocabulary; it needs Chrome 140 or newer.' : "Checking Chrome's on-device model…"}</span>{onDevice === 'downloadable' && <button className="secondary" onClick={() => void downloadOnDevice()}>Download model</button>}</div>}</>}
       {speechEngine === 'deepgram' && <><label className="field-label">Deepgram API key<input type="password" value={deepgramKey} onChange={event => { setDeepgramKey(event.target.value); setKeyFromEnv(false); setSpeechCheckMessage(''); }} placeholder="Held in memory, or set DEEPGRAM_API_KEY in .env" autoComplete="off" spellCheck={false}/></label>{keyFromEnv && <div className="settings-hint">Loaded from DEEPGRAM_API_KEY in your .env file.</div>}<button className="secondary check-button" onClick={() => void checkSpeechProvider()} disabled={checkingSpeech || !deepgramKey.trim()} title="Checks the connection only; the microphone stays off and no audio is sent">{checkingSpeech ? 'Checking…' : 'Test transcription connection'}</button>{speechCheckMessage && <div className={'provider-result ' + (speechCheckMessage.startsWith('Connected') ? 'success' : '')}>{speechCheckMessage}</div>}
@@ -1027,7 +1034,7 @@ export default function App() {
       <label className="toggle-row"><span><b>Clear transcript when stopping</b><small>Discards the conversation and its context when you stop listening.</small></span><input type="checkbox" checked={clearOnStop} onChange={event => setClearOnStop(event.target.checked)}/></label>
       <p className="settings-note">Nothing is saved unless you choose Save this session in the session menu (the title at the top left); saved sessions stay in this browser until you delete them. The microphone turns on only when you press Start listening. {speechEngine === 'deepgram' ? 'While listening, audio streams to Deepgram for transcription.' : 'Browser speech recognition may process audio through its service provider.'}</p>
       <div className="settings-section-title">Keyboard shortcuts</div>
-      <dl className="shortcut-list">{shortcuts.map(([keys, action]) => <Fragment key={action}><dt>{keys.map(key => <kbd key={key}>{key}</kbd>)}</dt><dd>{action}</dd></Fragment>)}</dl>
+      <dl className="shortcut-list">{(desktop ? [...shortcuts, [[mod, '⇧', 'O'], 'Overlay on or off'] as [string[], string]] : shortcuts).map(([keys, action]) => <Fragment key={action}><dt>{keys.map(key => <kbd key={key}>{key}</kbd>)}</dt><dd>{action}</dd></Fragment>)}</dl>
     </section></div>}
     {panel === 'context' && <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setPanel(null); }}><section className="settings-modal" ref={settingsPanel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="context-title"><div className="modal-head"><h2 id="context-title">Your context</h2><button className="icon-button" onClick={() => setPanel(null)} aria-label="Close context"><X size={18}/></button></div>
       <p className="context-intro">What your answers should know about you. Claude answers as you, with stories from your real projects; it may fill in believable details of a moment, but never new jobs, titles, or metrics.</p>

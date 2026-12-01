@@ -97,7 +97,7 @@ export async function learnVoice(seconds = 8, deviceId = '', onVoiceActivity: (a
 const browserErrors: Record<string, string> = {
   'not-allowed': 'Microphone permission was denied. Allow microphone access in browser settings, then try again.',
   'service-not-allowed': 'This browser blocked its speech recognition service. Use Chrome, switch to Deepgram in Settings, or type questions manually.',
-  network: 'Speech recognition lost its network connection. Check your connection and start listening again, or type questions manually.',
+  network: "Speech recognition lost its network connection. Check your connection and start listening again, switch to Deepgram in Settings, or type questions manually. (In the Roomside app, only Deepgram works: the browser's recognition needs Chrome.)",
   'audio-capture': 'The microphone could not be captured. Check that it is connected and not in use by another app.',
   'language-not-supported': 'This browser cannot recognize the selected language. Choose another language or switch to Deepgram in Settings.',
   aborted: 'Speech recognition keeps being interrupted, probably by another tab or app that is listening. Close it, then start again.',

@@ -72,7 +72,8 @@ describe('PhoneMirror', () => {
 
     const { origin, pathname } = new URL(url);
     const secret = pathname.slice(1, -1);
-    for (const path of ['/', '/phone.js', `/${secret.slice(0, -1)}A/`, `/${secret}/phone.js/extra`, '/api/mirror/status']) expect((await fetch(origin + path)).status).toBe(404);
+    const wrong = secret.slice(0, -1) + (secret.endsWith('A') ? 'B' : 'A');   // one character off, whatever the secret ends with
+    for (const path of ['/', '/phone.js', `/${wrong}/`, `/${secret}/phone.js/extra`, '/api/mirror/status']) expect((await fetch(origin + path)).status).toBe(404);
   });
 
   it('relays phone commands to the laptop and the laptop state to the phone', async () => {

@@ -23,6 +23,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'   # the tests and the web build don't run the Roomside app
       - run: npm test
       - run: npm run build
 

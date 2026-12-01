@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+  "appId": "app.roomside.interviewcopilot",
+  "productName": "Roomside",
+  "directories": { "output": "release" },
+  "files": ["electron/**/*", "package.json", "!**/node_modules/**/*"],
+  "asar": false,
+  "win": { "target": ["nsis", "portable"], "icon": "src-tauri/icons/icon.ico" },
+  "nsis": { "oneClick": true, "perMachine": false, "artifactName": "Roomside-Setup-${version}.${ext}" },
+  "portable": { "artifactName": "Roomside-${version}-portable.${ext}" },
+  "mac": {
+    "target": ["dir"],
+    "icon": "src-tauri/icons/icon.icns",
+    "category": "public.app-category.productivity",
+    "extendInfo": { "NSMicrophoneUsageDescription": "Roomside uses the microphone only after you start listening, to transcribe the conversation." }
+  },
+  "linux": { "target": ["dir"] }
+}

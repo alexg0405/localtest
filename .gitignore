@@ -13,3 +13,4 @@ src-tauri/gen/
 /context/
 __pycache__/
 .pytest_cache/
+release/

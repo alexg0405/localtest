@@ -35,6 +35,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
       - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
       - run: npx tauri build --no-bundle
 
   macos:
@@ -52,6 +54,8 @@ jobs:
         with:
           workspaces: src-tauri
       - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
       - run: npx tauri build --bundles app
       # Zip with ditto so the app keeps its executable permissions inside the artifact.
       - run: ditto -c -k --keepParent src-tauri/target/release/bundle/macos/Roomside.app Roomside-macos.zip

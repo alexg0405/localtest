@@ -21,10 +21,17 @@
     .spinner{width:22px;height:22px;margin:4px auto 16px;border:3px solid #e7e9e3;border-top-color:#477354;border-radius:50%;animation:spin 1s linear infinite}
     @keyframes spin{to{transform:rotate(1turn)}}
     @media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+    /* No title bar: this strip moves the window, and off the Mac it has minimize and close. */
+    .chrome{position:fixed;inset:0 0 auto 0;height:40px;-webkit-app-region:drag}
+    .window-controls{position:absolute;top:0;right:0;display:flex;-webkit-app-region:no-drag}
+    .window-controls button{width:46px;height:40px;padding:0;border-radius:0;background:none;color:#5d625a;font:400 16px/1 system-ui,sans-serif}
+    .window-controls button:hover{background:#e9ebe6}
+    .window-controls button.close:hover{background:#c42b1c;color:#fff}
     [hidden]{display:none!important}
   </style>
 </head>
 <body>
+  <div class="chrome"><div class="window-controls" id="window-controls" hidden><button data-action="minimize" aria-label="Minimize">&#x2013;</button><button class="close" data-action="close" aria-label="Close">&#x2715;</button></div></div>
   <main aria-live="polite">
     <div class="brand" aria-hidden="true">r<span>.</span></div>
     <section id="starting">

@@ -336,11 +336,59 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;border:1px solid var(--l
   .right-col{order:-1} /* Beside a video call, the answer is what you glance at; the transcript comes after it. */
 }
 @media(max-width:480px){.brand,.top-divider{display:none}.top-actions{gap:0}.listen-button{padding:0 11px}}
-/* The desktop app's overlay (electron/): a compact window kept on top of the call, with just the answers. */
-.ghost-button.overlay-toggle.on{background:#eef5ed;color:var(--green-ink)}
-.app.overlay .topbar-left,.app.overlay .top-actions>.ghost-button:not(.overlay-toggle),.app.overlay .top-actions>.icon-button[aria-label="Clear conversation"],.app.overlay .top-divider,.app.overlay .left-col{display:none}
-.app.overlay .workspace{height:100vh;min-height:0}
-.app.overlay .topbar{height:44px;padding:0 8px;justify-content:flex-end}
+/* Settings' way into Your context, which the overlay has no button for. */
+.context-summary{display:flex;align-items:center;gap:11px;width:100%;margin-top:9px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--text);text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.context-summary:hover{border-color:#c9dccb;background:var(--mint)}
+.context-summary>svg{flex:none;color:var(--green-ink)}
+.context-summary>span{flex:1;min-width:0;display:grid;gap:2px}
+.context-summary b{font-size:13px;font-weight:600;color:var(--ink)}
+.context-summary small{overflow:hidden;font-size:12px;color:var(--muted);white-space:nowrap;text-overflow:ellipsis}
+
+/* The desktop app (electron/) has no title bar: the top bar moves the window, with the Mac's window buttons inset at
+   its left, and on Windows and Linux, Roomside's own minimize, maximize, and close at its right. */
+.app.desktop .topbar{-webkit-app-region:drag}
+.app.desktop .topbar :is(button,input,label,select,a,textarea){-webkit-app-region:no-drag}
+.app.desktop.mac:not(.overlay) .topbar{padding-left:88px}
+.app.desktop.frameless:not(.overlay) .topbar{position:relative;padding-right:150px}
+.window-controls{position:absolute;top:0;right:0;bottom:0;display:flex}
+.window-controls button{display:grid;place-items:center;width:46px;border:0;background:none;color:#5d625a;cursor:pointer;transition:background .12s,color .12s}
+.window-controls button:hover{background:#eceee9;color:var(--ink)}
+.window-controls button.close:hover{background:#c42b1c;color:#fff}
+
+/* The overlay: a compact window over the call, with just the answers, and its own bar: listening on the left, and at the
+   right how see-through it is, the pin, click-through, Settings, and back to the full window. */
+.overlay-bar{display:none}
+.app.overlay .topbar{height:44px;padding:0 8px 0 10px;background:#fbfbf9;transition:background .2s,opacity .2s}
+.app.overlay .topbar>:not(.overlay-bar){display:none}
+.app.overlay .overlay-bar{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.overlay-left{display:flex;align-items:center;gap:7px;min-width:0}
+.app.overlay .listen-button{height:30px;padding:0 13px;border-radius:15px;font-size:12px;gap:6px}
+.app.overlay .mic-state span{display:none}
+.overlay-tools{display:flex;align-items:center;gap:2px}
+.overlay-tools .icon-button{width:30px;height:30px;border-radius:8px;transition:background .15s,color .15s}
+.overlay-tools .icon-button.on{background:#eef5ed;color:var(--green-ink)}
+.overlay-tools .icon-button.through{background:#fbefd9;color:#8a5a12}
+.overlay-opacity{display:flex;align-items:center;gap:6px;height:30px;margin-right:4px;padding:0 9px 0 8px;border-radius:15px;background:#f1f3ee;color:#6c7167;cursor:default}
+.overlay-opacity output{min-width:29px;font:500 11px/1 var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.overlay-opacity input{-webkit-appearance:none;appearance:none;width:70px;height:18px;margin:0;background:none;cursor:pointer}
+.overlay-opacity input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--green) var(--fill),#d7dbd3 var(--fill))}
+.overlay-opacity input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border:2px solid var(--green);border-radius:50%;background:#fff;box-shadow:0 1px 3px #2a3a2c40;transition:transform .12s}
+.overlay-opacity input:hover::-webkit-slider-thumb,.overlay-opacity input:active::-webkit-slider-thumb{transform:scale(1.15)}
+.overlay-opacity input:focus-visible{outline:none}
+.overlay-opacity input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px #77a27c66}
+/* Click-through: the bar dims until the pointer is on it, and can't be dragged (move the overlay before turning it on). */
+.app.overlay.click-through .topbar{background:#fcf7ec;opacity:.7;-webkit-app-region:no-drag}
+.app.overlay.click-through .topbar:hover{opacity:1}
+.overlay-hint{position:absolute;top:52px;left:50%;z-index:5;width:max-content;max-width:calc(100% - 28px);padding:8px 13px;border-radius:10px;background:#2b2f29eb;color:#f4f6f1;font-size:12px;line-height:1.45;text-align:center;box-shadow:0 8px 24px #00000033;pointer-events:none;transform:translateX(-50%);animation:overlay-hint 4.2s ease forwards}
+@keyframes overlay-hint{0%{opacity:0;transform:translate(-50%,-4px)}8%,86%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){.overlay-hint{animation:none}.app.overlay .topbar,.overlay-tools .icon-button,.overlay-opacity input::-webkit-slider-thumb{transition:none}}
+.app.overlay .workspace{position:relative;height:100vh;min-height:0}
+.app.overlay .left-col{display:none}
 .app.overlay .content{grid-template-columns:1fr;gap:0;padding:8px 10px 10px}
+.app.overlay .right-col>.col-head{margin-bottom:8px}
+.app.overlay .right-col>.col-head>h2,.app.overlay .provider-chip{display:none}
 .app.overlay .answer-feed{flex:1;height:auto;min-height:0}
-.app.overlay .qa-foot{flex-wrap:wrap;gap:2px 8px;padding-left:12px}.app.overlay .quick-actions{flex:1 1 auto;flex-wrap:wrap;justify-content:flex-end}
+.app.overlay .answer-feed::-webkit-scrollbar{width:6px}
+.app.overlay .answer-feed::-webkit-scrollbar-thumb{border-radius:3px;background:#d3d7cf}
+.app.overlay .qa-foot{flex-wrap:wrap;gap:2px 8px;padding-left:12px}
+.app.overlay .quick-actions{flex:1 1 auto;flex-wrap:wrap;justify-content:flex-end}

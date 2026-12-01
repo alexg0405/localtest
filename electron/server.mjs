@@ -4,9 +4,10 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const folder = process.argv[2];
+const port = Number(process.argv[3]);   // the app's ROOMSIDE_PORT; vite.config.ts's 5173 otherwise
 try {
   const { createServer } = await import(pathToFileURL(join(folder, 'node_modules', 'vite', 'dist', 'node', 'index.js')).href);
-  const server = await createServer({ root: folder, configFile: join(folder, 'vite.config.ts') });
+  const server = await createServer({ root: folder, configFile: join(folder, 'vite.config.ts'), ...(port && port !== 5173 ? { server: { port } } : {}) });
   await server.listen();
   server.printUrls();
   process.send?.({ ready: true });

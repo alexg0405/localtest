@@ -15,3 +15,9 @@ window.roomsideApp.onStatus(status => {
 document.getElementById('choose').addEventListener('click', () => void window.roomsideApp.chooseFolder());
 document.getElementById('choose-other').addEventListener('click', () => void window.roomsideApp.chooseFolder());
 document.getElementById('retry').addEventListener('click', () => void window.roomsideApp.retry());
+// Minimize and close, where Windows and Linux would show them (the Mac keeps its own window buttons).
+if (window.roomsideApp.platform !== 'darwin') {
+  const controls = document.getElementById('window-controls');
+  controls.hidden = false;
+  for (const button of controls.querySelectorAll('button')) button.addEventListener('click', () => window.roomsideApp.windowControl(button.dataset.action));
+}
